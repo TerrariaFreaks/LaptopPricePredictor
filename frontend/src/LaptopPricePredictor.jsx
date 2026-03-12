@@ -84,25 +84,33 @@ export default function LaptopPricePredictor() {
   const isFormComplete = filled === total;
 
   const handlePredict = async () => {
-    if (!isFormComplete) { setError("Please fill in all fields before predicting."); return; }
-    setLoading(true); setError(null); setPredictedPrice(null);
+  if (!isFormComplete) { 
+    setError("Please fill in all fields before predicting."); 
+    return; 
+  }
+  setLoading(true); 
+  setError(null); 
+  setPredictedPrice(null);
 
-    // TODO: Replace mock with your actual ML model API call
-    // const response = await fetch("http://your-api-endpoint/predict", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify(form),
-    // });
-    // const data = await response.json();
-    // setPredictedPrice(data.price);
+  try {
+    const response = await fetch("http://localhost:5000/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form)
+    });
+    const data = await response.json();
+    
+    if (data.success) {
+      setPredictedPrice(data.price);
+    } else {
+      setError(data.error);
+    }
+  } catch (err) {
+    setError("Connection failed. Is backend running?");
+  }
+  setLoading(false);
+};
 
-    // --- MOCK (remove when connecting real model) ---
-    await new Promise(r => setTimeout(r, 900));
-    setPredictedPrice(Math.floor(20000 + Math.random() * 100000));
-    // --- END MOCK ---
-
-    setLoading(false);
-  };
 
   const handleReset = () => { setForm(initialForm); setPredictedPrice(null); setError(null); };
 
@@ -251,11 +259,6 @@ export default function LaptopPricePredictor() {
         )}
 
         
-        <div className="rounded-xl border border-amber-900 bg-amber-950 px-4 py-3 text-xs text-amber-400 fade-up">
-          <span className="font-bold">Dev note:</span> Currently returning a mock value. Replace the mock block in{" "}
-          <code className="bg-amber-900 px-1.5 py-0.5 rounded text-amber-300">handlePredict()</code>{" "}
-          with your ML model API endpoint.
-        </div>
 
       </div>
     </div>
